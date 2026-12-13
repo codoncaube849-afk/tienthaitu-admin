@@ -133,6 +133,72 @@ async function loadKeys(){
  }
 
  el("licenses").replaceChildren();
+  const keys = data.licenses;
+const now = Date.now();
+
+const blocked = keys.filter(k =>
+ k.status === "blocked"
+);
+
+const expired = keys.filter(k =>
+ k.status === "active" &&
+ k.expires_at &&
+ Date.parse(k.expires_at) <= now
+);
+
+const pending = keys.filter(k =>
+ k.status === "active" &&
+ !k.activated_at &&
+ !k.expires_at
+);
+
+const active = keys.filter(k =>
+ k.status === "active" &&
+ k.activated_at &&
+ (k.expires_at
+ ? Date.parse(k.expires_at) > now
+ : k.duration_days === null)
+);
+
+const lifetime = keys.filter(k =>
+ k.duration_days === null
+);
+
+let statsBox = document.getElementById("keyStats");
+
+if(!statsBox){
+ statsBox = document.createElement("div");
+ statsBox.id = "keyStats";
+ el("licenses").before(statsBox);
+}
+
+statsBox.style.cssText =
+ "display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0";
+
+statsBox.replaceChildren();
+
+for(const [name,count,color] of [
+ ["TỔNG SỐ KEY",keys.length,"#38bdf8"],
+ ["HOẠT ĐỘNG",active.length,"#22c55e"],
+ ["ĐÃ KHÓA",blocked.length,"#ef4444"],
+ ["HẾT HẠN",expired.length,"#f59e0b"],
+ ["CHƯA KÍCH HOẠT",pending.length,"#a78bfa"],
+ ["VĨNH VIỄN",lifetime.length,"#eab308"]
+]){
+ const card = document.createElement("div");
+ card.className = "item";
+ card.style.textAlign = "center";
+
+ const number = document.createElement("h2");
+ number.style.color = color;
+ number.textContent = count;
+
+ const label = document.createElement("small");
+ label.textContent = name;
+
+ card.append(number,label);
+ statsBox.appendChild(card);
+}
 
  for(const key of data.licenses){
  const div=document.createElement("div");
