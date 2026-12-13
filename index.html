@@ -193,6 +193,67 @@ btn.onclick = async () => {
 };
 
 div.appendChild(btn);
+   if(key.duration_days !== null){
+
+const renewDays = document.createElement("select");
+
+for(const d of [1,3,7,15,30,90]){
+ const opt = document.createElement("option");
+ opt.value = d;
+ opt.textContent = "Thêm "+d+" ngày";
+ renewDays.appendChild(opt);
+}
+
+renewDays.value = "7";
+renewDays.style.width = "100%";
+renewDays.style.padding = "12px";
+
+div.appendChild(renewDays);
+
+const renewBtn = document.createElement("button");
+renewBtn.textContent = "GIA HẠN KEY";
+renewBtn.style.background = "#0284c7";
+
+renewBtn.onclick = async () => {
+ if(!confirm("Xác nhận gia hạn key?")) return;
+
+ renewBtn.disabled = true;
+
+ try{
+ const res = await fetch(
+ URL+"/functions/v1/admin-licenses",
+ {
+ method:"POST",
+ headers:{
+ "apikey":publicKey,
+ "Authorization":"Bearer "+token,
+ "Content-Type":"application/json"
+ },
+ body:JSON.stringify({
+ action:"renew",
+ id:key.id,
+ days:Number(renewDays.value)
+ })
+ });
+
+ const data = await res.json();
+
+ if(!res.ok || !data.success){
+ throw new Error("Gia hạn thất bại");
+ }
+
+ alert("Gia hạn thành công");
+ await loadKeys();
+
+ }catch(e){
+ alert(e.message);
+ }finally{
+ renewBtn.disabled = false;
+ }
+};
+
+div.appendChild(renewBtn);
+}
  }
 
  el("message").textContent="Tải dữ liệu thành công";
