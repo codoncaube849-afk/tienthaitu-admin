@@ -297,8 +297,38 @@ resetBtn.onclick = async () => {
 };
 
 div.appendChild(resetBtn);
+  div.dataset.search = [
+ key.id,
+ key.app_name,
+ key.status,
+ key.note
+].join(" ").toLowerCase();
  }
+let searchBox = document.getElementById("keySearch");
 
+if(!searchBox){
+ searchBox = document.createElement("input");
+ searchBox.id = "keySearch";
+ searchBox.type = "search";
+ searchBox.placeholder = "Tìm kiếm key...";
+ searchBox.style.width = "100%";
+ searchBox.style.padding = "14px";
+ searchBox.style.marginBottom = "15px";
+
+ el("licenses").before(searchBox);
+}
+
+searchBox.oninput = () => {
+ const q = searchBox.value.trim().toLowerCase();
+
+ for(const item of el("licenses").children){
+ item.style.display =
+ (item.dataset.search || "").includes(q)
+ ? "" : "none";
+ }
+};
+
+searchBox.oninput();
  el("message").textContent="Tải dữ liệu thành công";
 
  }catch(e){
