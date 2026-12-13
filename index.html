@@ -209,7 +209,11 @@ for(const [name,count,color] of [
  "\nTrạng thái: "+key.status+
  "\nThời hạn: "+(key.duration_days??"Vĩnh viễn")+
  "\nThiết bị: "+key.max_devices+
- "\nHết hạn: "+(key.expires_at??"Chưa xác định")+
+ "\nHết hạn: "+(key.expires_at
+ ? new Date(key.expires_at).toLocaleString("vi-VN", {
+ timeZone: "Asia/Ho_Chi_Minh"
+ })
+ : "Chưa xác định")+
  "\nGhi chú: "+(key.note??"");
  el("licenses").appendChild(div);
   const btn = document.createElement("button");
