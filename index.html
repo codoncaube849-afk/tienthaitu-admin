@@ -166,6 +166,80 @@ el("logout").onclick=()=>{
  el("login").hidden=false;
  el("message").textContent="Đã thoát phiên trên trang";
 };
+ const panel = document.createElement("div");
+panel.className = "item";
+panel.innerHTML = `
+<h2>Tạo key mới</h2>
+<select id="days" style="width:100%;padding:14px;border-radius:9px">
+<option value="1">1 ngày</option>
+<option value="3">3 ngày</option>
+<option value="7" selected>7 ngày</option>
+<option value="15">15 ngày</option>
+<option value="30">30 ngày</option>
+<option value="90">90 ngày</option>
+<option value="null">Vĩnh viễn</option>
+</select>
+<p>Giới hạn: 1 thiết bị</p>
+<button id="createKey">TẠO KEY MỚI</button>
+<p id="newKey"></p>
+<button id="copyKey" hidden>SAO CHÉP KEY</button>
+`;
+
+el("dashboard").prepend(panel);
+
+el("createKey").onclick = async () => {
+ const session = token;
+ el("createKey").disabled = true;
+ el("newKey").textContent = "";
+ el("copyKey").hidden = true;
+
+ try {
+ const res = await fetch(
+ URL+"/functions/v1/admin-licenses",
+ {
+ method:"POST",
+ headers:{
+ "apikey":publicKey,
+ "Authorization":"Bearer "+token,
+ "Content-Type":"application/json"
+ },
+ body:JSON.stringify({
+ action:"create",
+ duration_days:JSON.parse(el("days").value)
+ })
+ });
+
+ const data = await res.json();
+
+ if(token !== session) return;
+
+ if(!res.ok || !data.success || !data.key){
+ throw new Error("Tạo key thất bại");
+ }
+
+ el("newKey").textContent = data.key;
+ el("copyKey").hidden = false;
+ await loadKeys();
+
+ }catch(e){
+ if(token === session)
+ el("newKey").textContent = e.message;
+ }finally{
+ el("createKey").disabled = false;
+ }
+};
+
+el("copyKey").onclick = async () => {
+ await navigator.clipboard.writeText(
+ el("newKey").textContent
+ );
+ alert("Đã sao chép key");
+};
+
+el("logout").addEventListener("click",()=>{
+ el("newKey").textContent = "";
+ el("copyKey").hidden = true;
+});
 </script>
 </body>
 </html>
