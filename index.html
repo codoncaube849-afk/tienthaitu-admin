@@ -260,7 +260,17 @@ for(const [name,count,color] of [
    div.style.whiteSpace="pre-wrap";
  div.textContent=
  "Ứng dụng: "+key.app_name+
- "\nTrạng thái: "+key.status+
+ "\nTrạng thái: "+(
+ key.status === "blocked"
+ ? "🔴 Đã khóa"
+ : key.status !== "active"
+ ? key.status
+ : key.expires_at && Date.parse(key.expires_at) <= Date.now()
+ ? "🟠 Đã hết hạn"
+ : !key.activated_at
+ ? "🟣 Chưa kích hoạt"
+ : "🟢 Đang hoạt động"
+)+
  "\nThời hạn: "+(key.duration_days??"Vĩnh viễn")+
  "\nThiết bị: "+key.max_devices+
  "\nHết hạn: "+(key.expires_at
