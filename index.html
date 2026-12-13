@@ -297,6 +297,60 @@ resetBtn.onclick = async () => {
 };
 
 div.appendChild(resetBtn);
+  const noteBtn = document.createElement("button");
+
+noteBtn.textContent = "CHỈNH SỬA GHI CHÚ";
+noteBtn.style.background = "#7c3aed";
+
+noteBtn.onclick = async () => {
+ const note = prompt(
+ "Nhập ghi chú mới:",
+ key.note || ""
+ );
+
+ if(note === null) return;
+
+ if(note.length > 200){
+ alert("Ghi chú tối đa 200 ký tự");
+ return;
+ }
+
+ noteBtn.disabled = true;
+
+ try{
+ const res = await fetch(
+ URL+"/functions/v1/admin-licenses",
+ {
+ method:"POST",
+ headers:{
+ "apikey":publicKey,
+ "Authorization":"Bearer "+token,
+ "Content-Type":"application/json"
+ },
+ body:JSON.stringify({
+ action:"set_note",
+ id:key.id,
+ note:note.trim()
+ })
+ });
+
+ const data = await res.json();
+
+ if(!res.ok || !data.success){
+ throw new Error("Cập nhật ghi chú thất bại");
+ }
+
+ alert("Cập nhật ghi chú thành công");
+ await loadKeys();
+
+ }catch(e){
+ alert(e.message);
+ }finally{
+ noteBtn.disabled = false;
+ }
+};
+
+div.appendChild(noteBtn);
   div.dataset.search = [
  key.id,
  key.app_name,
