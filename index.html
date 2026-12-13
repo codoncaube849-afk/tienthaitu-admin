@@ -146,6 +146,53 @@ async function loadKeys(){
  "\nHết hạn: "+(key.expires_at??"Chưa xác định")+
  "\nGhi chú: "+(key.note??"");
  el("licenses").appendChild(div);
+  const btn = document.createElement("button");
+
+btn.textContent = key.status === "blocked"
+ ? "MỞ KHÓA KEY" : "KHÓA KEY";
+
+btn.style.background = key.status === "blocked"
+ ? "#15803d" : "#dc2626";
+
+btn.onclick = async () => {
+ if (!confirm("Xác nhận thay đổi trạng thái key?")) return;
+
+ btn.disabled = true;
+
+ try {
+ const res = await fetch(
+ URL+"/functions/v1/admin-licenses",
+ {
+ method:"POST",
+ headers:{
+ "apikey":publicKey,
+ "Authorization":"Bearer "+token,
+ "Content-Type":"application/json"
+ },
+ body:JSON.stringify({
+ action:"set_status",
+ id:key.id,
+ status:key.status === "blocked"
+ ? "active" : "blocked"
+ })
+ });
+
+ const data = await res.json();
+
+ if(!res.ok || !data.success){
+ throw new Error("Cập nhật thất bại");
+ }
+
+ await loadKeys();
+
+ }catch(e){
+ alert(e.message);
+ }finally{
+ btn.disabled = false;
+ }
+};
+
+div.appendChild(btn);
  }
 
  el("message").textContent="Tải dữ liệu thành công";
