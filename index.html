@@ -273,6 +273,30 @@ for(const [name,count,color] of [
 )+
  "\nThời hạn: "+(key.duration_days??"Vĩnh viễn")+
  "\nThiết bị: "+key.max_devices+
+  "\nCòn lại: "+(()=>{
+ if(key.status === "blocked")
+ return "Đã khóa";
+
+ if(!key.activated_at)
+ return "Chưa kích hoạt";
+
+ if(key.duration_days === null)
+ return "Vĩnh viễn";
+
+ const ms = Date.parse(key.expires_at) - Date.now();
+
+ if(!Number.isFinite(ms))
+ return "Chưa xác định";
+
+ if(ms <= 0)
+ return "Đã hết hạn";
+
+ const d = Math.floor(ms / 86400000);
+ const h = Math.floor(ms / 3600000) % 24;
+ const m = Math.floor(ms / 60000) % 60;
+
+ return d+" ngày "+h+" giờ "+m+" phút";
+})()+
  "\nHết hạn: "+(key.expires_at
  ? new Date(key.expires_at).toLocaleString("vi-VN", {
  timeZone: "Asia/Ho_Chi_Minh"
