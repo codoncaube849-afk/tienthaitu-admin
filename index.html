@@ -254,6 +254,49 @@ renewBtn.onclick = async () => {
 
 div.appendChild(renewBtn);
 }
+  const resetBtn = document.createElement("button");
+
+resetBtn.textContent = "RESET THIẾT BỊ";
+resetBtn.style.background = "#d97706";
+
+resetBtn.onclick = async () => {
+ if(!confirm("Xóa liên kết thiết bị cũ của key này?")) return;
+
+ resetBtn.disabled = true;
+
+ try{
+ const res = await fetch(
+ URL+"/functions/v1/admin-licenses",
+ {
+ method:"POST",
+ headers:{
+ "apikey":publicKey,
+ "Authorization":"Bearer "+token,
+ "Content-Type":"application/json"
+ },
+ body:JSON.stringify({
+ action:"reset_device",
+ id:key.id
+ })
+ });
+
+ const data = await res.json();
+
+ if(!res.ok || !data.success){
+ throw new Error("Reset thiết bị thất bại");
+ }
+
+ alert("Reset thiết bị thành công");
+ await loadKeys();
+
+ }catch(e){
+ alert(e.message);
+ }finally{
+ resetBtn.disabled = false;
+ }
+};
+
+div.appendChild(resetBtn);
  }
 
  el("message").textContent="Tải dữ liệu thành công";
