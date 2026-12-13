@@ -97,6 +97,30 @@ input, select {
  margin-bottom: 15px;
  overflow-wrap: anywhere;
 }
+#licenses .license-grid {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 8px;
+}
+
+.license-grid > .license-info {
+ grid-column: 1 / -1;
+ order: -2;
+}
+
+.license-grid > select {
+ grid-column: 1 / -1;
+ order: -1;
+ margin: 0;
+}
+
+.license-grid > button {
+ width: 100%;
+ margin: 0;
+ min-height: 44px;
+ font-size: 12px;
+ padding: 10px 5px;
+}
 </style>
 </head>
 <body>
@@ -303,7 +327,12 @@ for(const [name,count,color] of [
  })
  : "Chưa xác định")+
  "\nGhi chú: "+(key.note??"");
- el("licenses").appendChild(div);
+ const info = document.createElement("div");
+info.className = "license-info";
+info.textContent = div.textContent;
+div.replaceChildren(info);
+div.classList.add("license-grid");
+  el("licenses").appendChild(div);
   const btn = document.createElement("button");
 
 btn.textContent = key.status === "blocked"
