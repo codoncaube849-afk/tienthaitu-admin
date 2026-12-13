@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIẾN THÁI TỬ - ADMIN</title>
+<style>
+*{box-sizing:border-box}
+body{
+ background:#090f1c;
+ color:#fff;
+ font-family:Arial,sans-serif;
+ margin:0;padding:18px
+}
+main{max-width:800px;margin:auto}
+h1{color:#38bdf8;text-align:center}
+.subtitle{text-align:center;color:#94a3b8}
+.panel{
+ background:#111c2e;
+ border:1px solid #334155;
+ border-radius:16px;
+ padding:20px;margin-top:20px
+}
+input,button{
+ width:100%;padding:14px;
+ border-radius:9px;margin:7px 0;
+ font-size:15px
+}
+input{
+ background:#090f1c;color:white;
+ border:1px solid #334155
+}
+button{
+ background:#0284c7;color:white;
+ border:0;font-weight:bold;
+ cursor:pointer
+}
+.logout{background:#475569}
+.item{
+ padding:15px;margin-top:12px;
+ border:1px solid #334155;
+ border-radius:10px;
+ overflow-wrap:anywhere
+}
+#message{white-space:pre-wrap;color:#38bdf8}
+</style>
+</head>
+<body>
+<main>
+<h1>TIẾN THÁI TỬ MOD</h1>
+<p class="subtitle">HỆ THỐNG QUẢN LÝ BẢN QUYỀN</p>
+
+<section class="panel" id="login">
+<h2>Đăng nhập Admin</h2>
+<input id="apiKey" placeholder="Publishable Key">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Mật khẩu">
+<button id="loginBtn">ĐĂNG NHẬP</button>
+</section>
+
+<section class="panel" id="dashboard" hidden>
+<h2>Danh sách key</h2>
+<button id="refresh">Làm mới danh sách</button>
+<div id="licenses"></div>
+<button class="logout" id="logout">Đăng xuất</button>
+</section>
+
+<p id="message"></p>
+</main>
+
+<script>
+const URL = "https://ydnaamzifxuyjfcqdigt.supabase.co";
+const el = id => document.getElementById(id);
+let token = "";
+let publicKey = "";
+
+async function login(){
+ try{
+ publicKey = el("apiKey").value.trim();
+
+ if(!publicKey.startsWith("sb_publishable_")){
+ throw new Error("Nhập đúng Publishable Key");
+ }
+
+ const res = await fetch(
+ URL+"/auth/v1/token?grant_type=password",
+ {
+ method:"POST",
+ headers:{
+ "apikey":publicKey,
+ "Content-Type":"application/json"
+ },
+ body:JSON.stringify({
+ email:el("email").value.trim(),
+ password:el("password").value
+ })
+ });
+
+ const data = await res.json();
+ if(!res.ok || !data.access_token){
+ throw new Error("Đăng nhập thất bại");
+ }
+
+ token = data.access_token;
+ el("password").value = "";
+ el("login").hidden = true;
+ el("dashboard").hidden = false;
+ await loadKeys();
+
+ }catch(e){
+ el("message").textContent=e.message;
+ }
+}
+
+async function loadKeys(){
+ try{
+ const res = await fetch(
+ URL+"/functions/v1/admin-licenses",
+ {
+ method:"POST",
+ headers:{
+ "apikey":publicKey,
+ "Authorization":"Bearer "+token,
+ "Content-Type":"application/json"
+ },
+ body:"{}"
+ });
+
+ const data = await res.json();
+
+ if(!res.ok || !data.success){
+ throw new Error("Không thể đọc danh sách key");
+ }
+
+ el("licenses").replaceChildren();
+
+ for(const key of data.licenses){
+ const div=document.createElement("div");
+ div.className="item";
+   div.style.whiteSpace="pre-wrap";
+ div.textContent=
+ "Ứng dụng: "+key.app_name+
+ "\nTrạng thái: "+key.status+
+ "\nThời hạn: "+(key.duration_days??"Vĩnh viễn")+
+ "\nThiết bị: "+key.max_devices+
+ "\nHết hạn: "+(key.expires_at??"Chưa xác định")+
+ "\nGhi chú: "+(key.note??"");
+ el("licenses").appendChild(div);
+ }
+
+ el("message").textContent="Tải dữ liệu thành công";
+
+ }catch(e){
+ el("message").textContent=e.message;
+ }
+}
+
+el("loginBtn").onclick=login;
+el("refresh").onclick=loadKeys;
+el("logout").onclick=()=>{
+ token="";
+ publicKey="";
+ el("password").value="";
+ el("licenses").replaceChildren();
+ el("dashboard").hidden=true;
+ el("login").hidden=false;
+ el("message").textContent="Đã thoát phiên trên trang";
+};
+</script>
+</body>
+</html>
