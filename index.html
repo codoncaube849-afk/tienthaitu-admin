@@ -351,6 +351,53 @@ noteBtn.onclick = async () => {
 };
 
 div.appendChild(noteBtn);
+  if(key.status === "blocked"){
+
+ const deleteBtn = document.createElement("button");
+
+ deleteBtn.textContent = "XÓA KEY";
+ deleteBtn.style.background = "#991b1b";
+
+ deleteBtn.onclick = async () => {
+
+ if(!confirm("Xóa vĩnh viễn key này?")) return;
+
+ deleteBtn.disabled = true;
+
+ try{
+ const res = await fetch(
+ URL+"/functions/v1/admin-licenses",
+ {
+ method:"POST",
+ headers:{
+ "apikey":publicKey,
+ "Authorization":"Bearer "+token,
+ "Content-Type":"application/json"
+ },
+ body:JSON.stringify({
+ action:"delete_key",
+ id:key.id
+ })
+ });
+
+ const data = await res.json();
+
+ if(!res.ok || !data.success){
+ throw new Error("Xóa key thất bại");
+ }
+
+ alert("Xóa key thành công");
+ await loadKeys();
+
+ }catch(e){
+ alert(e.message);
+ }finally{
+ deleteBtn.disabled = false;
+ }
+ };
+
+ div.appendChild(deleteBtn);
+}
   div.dataset.search = [
  key.id,
  key.app_name,
