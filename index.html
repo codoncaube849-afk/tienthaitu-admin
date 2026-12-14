@@ -296,7 +296,7 @@ for(const [name,count,color] of [
  : "🟢 Đang hoạt động"
 )+
  "\nThời hạn: "+(key.duration_days??"Vĩnh viễn")+
- "\nThiết bị: "+key.max_devices+
+ "\nThiết bị: "+(key.license_devices?.[0]?.count ?? "?")+"/"+key.max_devices+
   "\nCòn lại: "+(()=>{
  if(key.status === "blocked")
  return "Đã khóa";
