@@ -612,15 +612,46 @@ if(!searchBox){
  el("licenses").before(searchBox);
 }
 
+let filterBox = document.getElementById("keyFilter");
+
+if(!filterBox){
+ filterBox = document.createElement("select");
+ filterBox.id = "keyFilter";
+ filterBox.style.width = "100%";
+ filterBox.style.marginBottom = "15px";
+
+ for(const [value,label] of [
+ ["all","Tất cả key"],
+ ["active","🟢 Đang hoạt động"],
+ ["blocked","🔴 Đã khóa"],
+ ["expired","🟠 Đã hết hạn"],
+ ["pending","🟣 Chưa kích hoạt"],
+ ["lifetime","🟡 Vĩnh viễn"]
+ ]){
+ filterBox.add(new Option(label,value));
+ }
+
+ el("licenses").before(filterBox);
+}
+
+const groups = {
+ active, blocked, expired, pending, lifetime
+};
+
 searchBox.oninput = () => {
  const q = searchBox.value.trim().toLowerCase();
+ const f = filterBox.value;
 
- for(const item of el("licenses").children){
- item.style.display =
- (item.dataset.search || "").includes(q)
- ? "" : "none";
- }
+ Array.from(el("licenses").children).forEach((item,i)=>{
+ const match = (item.dataset.search || "").includes(q);
+ const status = f === "all" ||
+ (groups[f] || []).includes(keys[i]);
+
+ item.style.display = match && status ? "" : "none";
+ });
 };
+
+filterBox.onchange = searchBox.oninput;
 
 searchBox.oninput();
  el("message").textContent="Tải dữ liệu thành công";
