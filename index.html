@@ -301,7 +301,10 @@ for(const [name,count,color] of [
  if(key.status === "blocked")
  return "Đã khóa";
 
- if(!key.activated_at)
+ if(key.expires_at && Date.parse(key.expires_at) <= Date.now())
+ return "Đã hết hạn";
+
+if(!key.activated_at)
  return "Chưa kích hoạt";
 
  if(key.duration_days === null)
