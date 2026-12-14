@@ -326,7 +326,13 @@ for(const [name,count,color] of [
  timeZone: "Asia/Ho_Chi_Minh"
  })
  : "Chưa xác định")+
- "\nGhi chú: "+(key.note??"");
+ "\nMã ID: "+String(key.id).slice(0,8).toUpperCase()+
+"\nNgày tạo: "+(key.created_at
+ ? new Date(key.created_at).toLocaleString("vi-VN", {
+ timeZone: "Asia/Ho_Chi_Minh"
+ })
+ : "Chưa xác định")+
+"\nGhi chú: "+(key.note??"");
  const info = document.createElement("div");
 info.className = "license-info";
 info.textContent = div.textContent;
