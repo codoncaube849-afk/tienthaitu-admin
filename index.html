@@ -151,6 +151,10 @@ const URL = "https://ydnaamzifxuyjfcqdigt.supabase.co";
 const el = id => document.getElementById(id);
 let token = "";
 let publicKey = "";
+ try {
+  el("apiKey").value = localStorage.getItem("ttt_apiKey") || "";
+  el("email").value = localStorage.getItem("ttt_email") || "";
+} catch (e) {}
 
 async function login(){
  try{
@@ -180,6 +184,10 @@ async function login(){
  }
 
  token = data.access_token;
+  try {
+  localStorage.setItem("ttt_apiKey", publicKey);
+  localStorage.setItem("ttt_email", el("email").value.trim());
+} catch (e) {}
  el("password").value = "";
  el("login").hidden = true;
  el("dashboard").hidden = false;
